@@ -24,22 +24,18 @@ def get_connection():
 
 # 连接数据库的函数(如果没有目标数据库则创建)
 def connection():
-    # 此时conn指向的是MySQL服务器
+    # 此时conn是与MySQL服务器建立的联系，尚未选择默认数据库
     conn = get_connection()
     try:
-        # 创建游标，游标依附着conn
-        cursor = conn.cursor()
-        try:
+        # 创建游标，游标依附着conn，使用with自动关闭游标
+        with conn.cursor() as cursor:
             # 不存在则创建数据库
-            # 因为conn依附在数据库管理系统，所以cursor.execute这个指令针对的是数据库管理系统，如果更改conn的指向，针对的就不一样
+            # CREATE DATABASE 是服务器级别的SQL指令，不需要提前选择数据库
             cursor.execute(f"""
                 CREATE DATABASE IF NOT EXISTS `{MYSQL_DATABASE}`
                 CHARACTER SET utf8mb4
                 COLLATE utf8mb4_unicode_ci
             """)
-        finally:
-            # 关闭游标，释放资源
-            cursor.close()
 
         # 连接数据库，conn的默认数据库变为了MYSQL_DATABASE
         conn.select_db(MYSQL_DATABASE)
