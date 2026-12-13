@@ -47,6 +47,8 @@ def connection():
         conn.close()
         raise
 
+    # finally: 这里在调用的时候可能需要进行关闭conn的处理
+
 
 
 
